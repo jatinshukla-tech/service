@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Status Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="dashboard">
+
+        <header class="header">
+            <div>
+                <h1>Service Status Dashboard</h1>
+                <p>IT Operations · Demo Environment</p>
+            </div>
+            <span class="release">Release v1</span>
+        </header>
+
+        <section class="overall-status" id="overallStatus">
+            <span id="overallMessage">
+                ● Some services are affected
+            </span>
+        </section>
+
+        <section class="counts" aria-label="Service summary">
+            <div class="count operational">
+                <strong id="operationalCount">1</strong>
+                <span>Operational</span>
+            </div>
+            <div class="count degraded">
+                <strong id="degradedCount">1</strong>
+                <span>Degraded</span>
+            </div>
+            <div class="count outage">
+                <strong id="outageCount">1</strong>
+                <span>Outage</span>
+            </div>
+        </section>
+
+        <section class="service-section">
+            <div class="section-heading">
+                <h2>Service status</h2>
+
+                <label for="statusFilter">Filter by status</label>
+                <select id="statusFilter">
+                    <option value="All">All statuses</option>
+                    <option value="Operational">Operational</option>
+                    <option value="Degraded">Degraded</option>
+                    <option value="Outage">Outage</option>
+                </select>
+            </div>
+
+            <div class="service-table">
+                <div class="table-row table-header">
+                    <span>Service</span>
+                    <span>Status</span>
+                    <span>Latest update</span>
+                </div>
+
+                <div id="serviceList"></div>
+
+                <p id="emptyState" class="empty-state" hidden>
+                    No services found for this status.
+                </p>
+            </div>
+        </section>
+
+        <section class="incident-section">
+            <h2>Report an incident</h2>
+
+            <form id="incidentForm" novalidate>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label for="serviceSelect">Service</label>
+
+                        <select id="serviceSelect">
+                            <option value="">Select a service</option>
+                        </select>
+
+                        <small id="serviceError" class="error"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="incidentSummary">
+                            Incident summary
+                        </label>
+
+                        <textarea
+                            id="incidentSummary"
+                            minlength="10"
+                            maxlength="120"
+                            placeholder="Describe what happened (10-120 characters)"
+                        ></textarea>
+
+                        <small id="summaryError" class="error"></small>
+                        <small id="characterCount">0/120 characters</small>
+                    </div>
+
+                </div>
+
+                <button type="submit">Submit demo report</button>
+
+                <p id="formMessage" role="status" aria-live="polite"></p>
+
+            </form>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
