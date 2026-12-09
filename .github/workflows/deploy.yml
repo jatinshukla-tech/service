@@ -1,0 +1,98 @@
+
+name: Service Status Dashboard CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+
+  validate:
+    name: Validate and package website
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set website directory
+        run: |
+          echo "SITE_DIR=." >> "$GITHUB_ENV"
+
+      - name: Check required files
+        run: |
+          echo "Checking required website files..."
+
+          for file in index.html style.css script.js; do
+            if [ ! -f "$SITE_DIR/$file" ]; then
+              echo "::error::Missing required file: $file"
+              exit 1
+            fi
+            echo "Found: $file"
+          done
+
+      - name: Validate HTML heading
+        run: |
+          if ! grep -q "Service Status Dashboard" "$SITE_DIR/index.html"; then
+            echo "::error::Dashboard heading is missing"
+            exit 1
+          fi
+
+          echo "Dashboard heading check passed."
+
+      - name: Validate incident form ID
+        run: |
+          if ! grep -q 'id="incidentForm"' "$SITE_DIR/index.html"; then
+            echo "::error::incidentForm ID is missing"
+            exit 1
+          fi
+
+          echo "Incident form ID check passed."
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check "$SITE_DIR/script.js"
+          echo "JavaScript syntax check passed."
+
+      - name: Package GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.SITE_DIR }}
+
+  deploy:
+    name: Deploy website
+    needs: validate
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
