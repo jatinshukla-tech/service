@@ -6,10 +6,10 @@ const services = [
         update: "Sign-in and navigation are working normally."
     },
     {
-        name: "Payments API",
-        status: "Degraded",
-        update: "Payment confirmations may take longer than usual."
-    },
+    name: "Payments API",
+    status: "Operational",
+    update: "Payment processing restored successfully."
+},
     {
         name: "Notification Service",
         status: "Outage",
